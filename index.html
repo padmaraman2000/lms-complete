@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LendPro LMS — Complete Loan Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#16a34a;--green-dark:#15803d;--green-light:#dcfce7;--green-pale:#f0fdf4;--green-border:#86efac;
+  --white:#fff;--bg:#f8fafc;--surface2:#f1f5f9;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --ink:#0f172a;--ink2:#334155;--ink3:#64748b;--ink4:#94a3b8;
+  --red:#dc2626;--red-light:#fee2e2;--red-border:#fca5a5;
+  --orange:#ea580c;--orange-light:#fff7ed;--orange-border:#fed7aa;
+  --blue:#1d4ed8;--blue-light:#eff6ff;--blue-border:#bfdbfe;
+  --yellow:#d97706;--yellow-light:#fffbeb;--yellow-border:#fde68a;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+  --shadow:0 1px 3px #0000001a;--shadow-md:0 4px 6px #0000001a;
+  --shadow-lg:0 10px 15px #0000001a;--shadow-green:0 4px 14px #16a34a25;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:230px;min-width:230px;background:var(--white);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;z-index:100;overflow-y:auto}
+.sb-logo{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-mark{width:34px;height:34px;background:var(--green);border-radius:8px;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-size:1rem;font-weight:700;box-shadow:var(--shadow-green)}
+.sb-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.sb-name span{color:var(--green)}
+.sb-nav{flex:1;padding:10px 8px}
+.sb-lbl{font-size:.6rem;font-weight:700;color:var(--ink4);letter-spacing:1.5px;text-transform:uppercase;
+  padding:10px 8px 4px}
+.nav-i{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .2s;color:var(--ink3);font-size:.82rem;font-weight:500;margin-bottom:2px;position:relative}
+.nav-i:hover{background:var(--green-pale);color:var(--green)}
+.nav-i.active{background:var(--green-light);color:var(--green-dark);font-weight:600}
+.nav-i.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--green);border-radius:0 2px 2px 0}
+.nav-i .ico{font-size:.95rem;width:18px;text-align:center;flex-shrink:0}
+.nb{margin-left:auto;background:var(--green);color:#fff;font-size:.58rem;padding:2px 6px;border-radius:10px;font-weight:700}
+.nb.red{background:var(--red)}
+.sb-foot{padding:12px;border-top:1px solid var(--border)}
+.user-c{display:flex;align-items:center;gap:9px;padding:8px;border-radius:var(--radius-sm);background:var(--green-pale)}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700}
+.un{font-size:.8rem;font-weight:600;color:var(--ink)}.ur{font-size:.68rem;color:var(--ink4)}
+
+/* MAIN */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+.tb-l{display:flex;flex-direction:column}
+.tb-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.tb-sub{font-size:.7rem;color:var(--ink4);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.content{padding:22px 24px;flex:1}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;
+  font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;border:1.5px solid transparent;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green);box-shadow:var(--shadow-green)}
+.btn.primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn.outline{background:transparent;border-color:var(--border2);color:var(--ink3)}
+.btn.outline:hover{border-color:var(--green);color:var(--green)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.danger:hover{background:#b91c1c}
+.btn.warning{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn.sm{padding:6px 14px;font-size:.76rem}
+.btn.xs{padding:4px 10px;font-size:.7rem}
+.btn.info{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.purple{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+/* FORMS */
+.f-card{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:18px}
+.f-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--green-light)}
+.f-icon{width:36px;height:36px;background:var(--green-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.f-head h3{font-size:.9rem;font-weight:700;color:var(--ink)}
+.f-head p{font-size:.72rem;color:var(--ink4);margin-top:1px}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.f-grid.c3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.f-grid.c2{grid-template-columns:repeat(2,1fr)}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.fl{font-size:.73rem;font-weight:600;color:var(--ink2);letter-spacing:.2px}
+.fl .req{color:var(--red)}
+.fi,.fs,.fta{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:.83rem;outline:none;transition:all .2s;background:var(--white);color:var(--ink);width:100%}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--green);box-shadow:0 0 0 3px #16a34a18}
+.fi::placeholder{color:var(--ink4)}
+.fta{resize:vertical;min-height:72px}
+.fi.ro{background:var(--surface2);color:var(--ink3)}
+.f-hint{font-size:.68rem;color:var(--ink4)}
+.f-acts{display:flex;gap:10px;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--border);margin-top:14px;flex-wrap:wrap}
+
+/* STEPS */
+.steps{display:flex;gap:0;background:var(--white);border-radius:var(--radius);padding:14px 18px;
+  border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px;flex-wrap:wrap;gap:6px}
+.step{display:flex;align-items:center;gap:7px}
+.step:not(:last-child)::after{content:'›';color:var(--ink4);margin:0 6px;font-size:.9rem}
+.s-num{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;
+  align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--ink4);flex-shrink:0}
+.step.done .s-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.active .s-num{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.s-lbl{font-size:.73rem;font-weight:500;color:var(--ink4)}
+.step.done .s-lbl,.step.active .s-lbl{color:var(--green-dark)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--white);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+  border:1px solid var(--border);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;right:0;width:4px;height:100%;background:var(--green)}
+.kpi.red::after{background:var(--red)}.kpi.orange::after{background:var(--orange)}.kpi.blue::after{background:var(--blue)}
+.kpi-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px}
+.kpi-ico.g{background:var(--green-light)}.kpi-ico.r{background:var(--red-light)}
+.kpi-ico.o{background:var(--orange-light)}.kpi-ico.b{background:var(--blue-light)}
+.kpi-val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--ink)}
+.kpi-lbl{font-size:.73rem;color:var(--ink3);margin-top:2px}
+.kpi-ch{font-size:.7rem;font-weight:600;margin-top:5px}
+.kpi-ch.up{color:var(--green)}.kpi-ch.dn{color:var(--red)}
+
+/* TABLES */
+.tbl-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;overflow-x:auto}
+.tbl{width:100%;font-size:.8rem;border-collapse:collapse;min-width:600px}
+.tbl th{text-align:left;padding:10px 12px;background:var(--green-pale);border-bottom:2px solid var(--green-border);
+  color:var(--green-dark);font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:middle}
+.tbl tr:hover td{background:var(--green-pale)}
+.tbl tr:last-child td{border-bottom:none}
+.tag{font-size:.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--ink4)}
+.tag.green{color:var(--green)}.tag.red{color:var(--red)}
+
+/* STATUS PILLS */
+.sp{padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:600;white-space:nowrap;display:inline-block}
+.sp.active{background:var(--green-light);color:var(--green-dark)}
+.sp.pending{background:var(--yellow-light);color:var(--yellow)}
+.sp.overdue{background:var(--red-light);color:var(--red)}
+.sp.closed{background:var(--surface2);color:var(--ink3)}
+.sp.disbursed{background:var(--blue-light);color:var(--blue)}
+.sp.foreclosed{background:#fdf4ff;color:var(--purple)}
+.sp.preclosed{background:var(--orange-light);color:var(--orange)}
+.sp.paid{background:var(--green-light);color:var(--green)}
+
+/* ALERTS */
+.alert{border-radius:var(--radius-sm);padding:11px 14px;font-size:.8rem;display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;line-height:1.5}
+.alert.ok{background:var(--green-light);border:1px solid var(--green-border);color:var(--green-dark)}
+.alert.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:var(--yellow)}
+.alert.err{background:var(--red-light);border:1px solid var(--red-border);color:var(--red)}
+.alert.info{background:var(--blue-light);border:1px solid var(--blue-border);color:var(--blue)}
+
+/* ACTION LINKS */
+.al{display:flex;gap:8px;flex-wrap:wrap}
+.a-lnk{font-size:.74rem;font-weight:600;color:var(--green);cursor:pointer;background:none;border:none;padding:0;transition:color .2s}
+.a-lnk:hover{color:var(--green-dark);text-decoration:underline}
+.a-lnk.r{color:var(--red)}.a-lnk.r:hover{color:#b91c1c}
+.a-lnk.b{color:var(--blue)}.a-lnk.o{color:var(--orange)}.a-lnk.p{color:var(--purple)}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.ph h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--ink)}
+.ph p{font-size:.78rem;color:var(--ink3);margin-top:3px}
+
+/* SEARCH BAR */
+.sb{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.si{flex:1;min-width:180px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s}
+.si:focus{border-color:var(--green)}
+.sf{padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none;background:#fff}
+
+/* LOAN DETAIL HEADER */
+.ldh{background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:var(--radius-lg);
+  padding:22px;color:#fff;margin-bottom:18px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.ldh-l h2{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700}
+.ldh-l p{font-size:.8rem;opacity:.8;margin-top:3px}
+.ldh-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ldh-b{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;background:#ffffff25;border:1px solid #ffffff40}
+.ldh-r{text-align:right}
+.ldh-amt{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700}
+.ldh-lbl{font-size:.72rem;opacity:.75;margin-top:2px}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--white);border-radius:var(--radius);border:1px solid var(--border);
+  overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow);flex-wrap:wrap}
+.tab{flex:1;min-width:100px;padding:10px 8px;text-align:center;cursor:pointer;font-size:.78rem;
+  font-weight:600;color:var(--ink3);border-right:1px solid var(--border);transition:all .2s;white-space:nowrap}
+.tab:last-child{border-right:none}
+.tab.active{background:var(--green);color:#fff}
+.tab:hover:not(.active){background:var(--green-pale);color:var(--green)}
+
+/* DETAIL BOXES */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.dg.c3{grid-template-columns:repeat(3,1fr)}
+.db{background:var(--white);border-radius:var(--radius);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.db h4{font-size:.75rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.dr:last-child{border-bottom:none}
+.dr .dl{font-size:.76rem;color:var(--ink3)}
+.dr .dv{font-size:.8rem;font-weight:600;color:var(--ink)}
+.dr .dv.g{color:var(--green)}.dr .dv.r{color:var(--red)}.dr .dv.o{color:var(--orange)}
+
+/* PAYMENT SUMMARY */
+.pay-sum{background:linear-gradient(135deg,var(--green-pale),var(--green-light));border:1.5px solid var(--green-border);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.pay-sum h3{font-size:.88rem;font-weight:700;color:var(--green-dark);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.ps-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ps-i{background:#fff;border-radius:var(--radius-sm);padding:11px;text-align:center;border:1px solid var(--green-border)}
+.ps-v{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.ps-v.red{color:var(--red)}.ps-v.green{color:var(--green)}
+.ps-l{font-size:.68rem;color:var(--ink3);margin-top:2px}
+
+/* SCHEDULE TABLE */
+.sch-tbl{width:100%;font-size:.78rem;border-collapse:collapse;min-width:700px}
+.sch-tbl th{padding:9px 10px;background:var(--green-pale);border-bottom:2px solid var(--green-border);
+  color:var(--green-dark);font-weight:700;font-size:.66rem;text-transform:uppercase;letter-spacing:.5px;text-align:left;white-space:nowrap}
+.sch-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--ink2);text-align:left}
+.sch-tbl tr:hover td{background:var(--green-pale)}
+.sch-tbl tr.s-paid td{color:var(--ink4)}
+.sch-tbl tr.s-due td{font-weight:600;background:#fffbeb}
+.sch-tbl tr.s-over td{color:var(--red);background:#fff5f5;font-weight:600}
+
+/* FORECLOSURE BOX */
+.fc-box{background:linear-gradient(135deg,#fff5f5,#fee2e2);border:1.5px solid var(--red-border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.fc-box h3{font-size:.9rem;font-weight:700;color:var(--red);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.pre-box{background:linear-gradient(135deg,var(--orange-light),#ffedd5);border:1.5px solid var(--orange-border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.pre-box h3{font-size:.9rem;font-weight:700;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* CHARGES BOX */
+.charge-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
+  background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;flex-wrap:wrap;gap:8px}
+.charge-item .ci-l .ci-name{font-size:.82rem;font-weight:600;color:var(--ink)}
+.charge-item .ci-l .ci-type{font-size:.7rem;color:var(--ink4);margin-top:2px}
+.charge-item .ci-amt{font-size:.9rem;font-weight:700;color:var(--orange)}
+.charge-item .ci-status{font-size:.7rem;font-weight:600;padding:3px 8px;border-radius:20px}
+.charge-item .ci-status.unpaid{background:var(--red-light);color:var(--red)}
+.charge-item .ci-status.paid{background:var(--green-light);color:var(--green)}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:#00000055;z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.mov.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:26px;max-width:500px;width:100%;box-shadow:var(--shadow-lg);animation:mIn .2s ease;max-height:90vh;overflow-y:auto}
+@keyframes mIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--green-light)}
+.modal-h h3{font-size:.95rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px}
+.mc{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--ink4);border-radius:4px}
+.mc:hover{color:var(--red)}
+.m-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* TOAST */
+.toast-c{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast-i{padding:12px 16px;border-radius:var(--radius-sm);font-size:.8rem;font-weight:500;
+  box-shadow:var(--shadow-lg);animation:tIn .3s ease;display:flex;align-items:center;gap:9px;min-width:240px;max-width:340px}
+.toast-i.ok{background:var(--green);color:#fff}
+.toast-i.err{background:var(--red);color:#fff}
+.toast-i.warn{background:var(--orange);color:#fff}
+.toast-i.info{background:var(--blue);color:#fff}
+@keyframes tIn{from{transform:translateX(16px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* PROGRESS */
+.prog-bar{height:5px;background:var(--green-light);border-radius:3px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;transition:width .5s}
+
+/* DIVIDER */
+.dv{height:1px;background:var(--border);margin:14px 0}
+
+/* COMPARISON */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.cmp-box{border-radius:var(--radius);padding:16px;border:1.5px solid var(--border)}
+.cmp-box.before{background:#fff5f5;border-color:var(--red-border)}
+.cmp-box.after{background:var(--green-pale);border-color:var(--green-border)}
+.cmp-box h4{font-size:.78rem;font-weight:700;margin-bottom:10px;text-align:center}
+.cmp-box.before h4{color:var(--red)}.cmp-box.after h4{color:var(--green-dark)}
+.cr{display:flex;justify-content:space-between;font-size:.78rem;padding:5px 0;border-bottom:1px solid var(--border)}
+.cr:last-child{border-bottom:none}
+.cr label{color:var(--ink3)}.cr span{font-weight:600;color:var(--ink)}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.dg{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">L</div>
+    <div class="sb-name">Lend<span>Pro</span></div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-lbl">Dashboard</div>
+    <div class="nav-i active" onclick="go('dashboard',this)"><span class="ico">📊</span>Dashboard</div>
+
+    <div class="sb-lbl">Customer</div>
+    <div class="nav-i" onclick="go('custList',this)"><span class="ico">👥</span>Customers<span class="nb" id="nc">0</span></div>
+    <div class="nav-i" onclick="go('createCust',this)"><span class="ico">➕</span>Create Customer</div>
+
+    <div class="sb-lbl">Loan</div>
+    <div class="nav-i" onclick="go('loanList',this)"><span class="ico">📋</span>All Loans<span class="nb" id="nl">0</span></div>
+    <div class="nav-i" onclick="go('createLoan',this)"><span class="ico">📝</span>Create Loan</div>
+
+    <div class="sb-lbl">Loan Operations</div>
+    <div class="nav-i" onclick="go('repayment',this)"><span class="ico">💳</span>Repayment</div>
+    <div class="nav-i" onclick="go('partPayment',this)"><span class="ico">💰</span>Part Payment</div>
+    <div class="nav-i" onclick="go('payCharge',this)"><span class="ico">📑</span>Pay Charges</div>
+    <div class="nav-i" onclick="go('addCharge',this)"><span class="ico">➕</span>Add Charge</div>
+    <div class="nav-i" onclick="go('schedule',this)"><span class="ico">📅</span>EMI Schedule</div>
+    <div class="nav-i" onclick="go('transactions',this)"><span class="ico">📒</span>Transactions</div>
+
+    <div class="sb-lbl">Closure</div>
+    <div class="nav-i" onclick="go('preclosure',this)"><span class="ico">⚡</span>Pre-Closure</div>
+    <div class="nav-i" onclick="go('foreclosure',this)"><span class="ico">🔒</span>Foreclosure<span class="nb red" id="nfc">2</span></div>
+  </div>
+  <div class="sb-foot">
+    <div class="user-c">
+      <div class="uav">RM</div>
+      <div><div class="un">Ramesh M.</div><div class="ur">Loan Officer</div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-title" id="pgTitle">Dashboard</div>
+      <div class="tb-sub" id="pgSub">Loan Management System</div>
+    </div>
+    <div class="tb-r">
+      <button class="btn outline sm" onclick="go('custList',null)">👥 Customers</button>
+      <button class="btn outline sm" onclick="go('createCust',null)">+ Customer</button>
+      <button class="btn primary sm" onclick="go('createLoan',null)">+ Loan</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ════════════ DASHBOARD ════════════ -->
+    <div class="page active" id="pg-dashboard">
+      <div class="ph"><div><h2>Dashboard 📊</h2><p id="todayDate">Loading...</p></div></div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-ico g">💰</div><div class="kpi-val" id="d-port">₹0</div><div class="kpi-lbl">Total Portfolio</div><div class="kpi-ch up">↑ Active Loans</div></div>
+        <div class="kpi blue"><div class="kpi-ico b">📋</div><div class="kpi-val" id="d-loans">0</div><div class="kpi-lbl">Active Loans</div></div>
+        <div class="kpi orange"><div class="kpi-ico o">⏰</div><div class="kpi-val" id="d-due">₹0</div><div class="kpi-lbl">EMI Due This Month</div></div>
+        <div class="kpi red"><div class="kpi-ico r">⚠️</div><div class="kpi-val" id="d-over">0</div><div class="kpi-lbl">Overdue Accounts</div><div class="kpi-ch dn">Needs attention</div></div>
+        <div class="kpi"><div class="kpi-ico g">👥</div><div class="kpi-val" id="d-cust">0</div><div class="kpi-lbl">Total Customers</div></div>
+        <div class="kpi"><div class="kpi-ico g">✅</div><div class="kpi-val" id="d-col">0%</div><div class="kpi-lbl">Collection Rate</div><div class="kpi-ch up">↑ Good</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px">
+        <div class="f-card" style="margin-bottom:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h3 style="font-size:.9rem;font-weight:700">Recent Loans</h3>
+            <button class="btn xs outline" onclick="go('loanList',null)">View All →</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl" id="dashLoanTbl">
+            <thead><tr><th>Loan ID</th><th>Customer</th><th>Amount</th><th>EMI</th><th>Next Due</th><th>Status</th></tr></thead>
+            <tbody id="dashLoanBody"></tbody>
+          </table></div>
+        </div>
+        <div class="f-card" style="margin-bottom:0">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:12px">Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div onclick="go('createCust',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">👤</span><div><div style="font-size:.82rem;font-weight:600">Create Customer</div><div style="font-size:.7rem;color:var(--ink4)">Register new borrower</div></div>
+            </div>
+            <div onclick="go('createLoan',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">📝</span><div><div style="font-size:.82rem;font-weight:600">Create Loan</div><div style="font-size:.7rem;color:var(--ink4)">New loan application</div></div>
+            </div>
+            <div onclick="go('repayment',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">💳</span><div><div style="font-size:.82rem;font-weight:600">Record Repayment</div><div style="font-size:.7rem;color:var(--ink4)">Capture EMI payment</div></div>
+            </div>
+            <div onclick="go('partPayment',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">💰</span><div><div style="font-size:.82rem;font-weight:600">Part Payment</div><div style="font-size:.7rem;color:var(--ink4)">Partial prepayment</div></div>
+            </div>
+            <div onclick="go('schedule',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">📅</span><div><div style="font-size:.82rem;font-weight:600">EMI Schedule</div><div style="font-size:.7rem;color:var(--ink4)">View amortization</div></div>
+            </div>
+            <div onclick="go('preclosure',null)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span style="font-size:1.1rem">⚡</span><div><div style="font-size:.82rem;font-weight:600">Pre-Closure</div><div style="font-size:.7rem;color:var(--ink4)">Early settlement</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ CREATE CUSTOMER ════════════ -->
+    <div class="page" id="pg-createCust">
+      <div class="ph"><div><h2>Create Customer</h2><p>Register a new borrower — step by step</p></div></div>
+      <div class="steps">
+        <div class="step active" id="cs1"><div class="s-num">1</div><div class="s-lbl">Personal</div></div>
+        <div class="step" id="cs2"><div class="s-num">2</div><div class="s-lbl">KYC & Docs</div></div>
+        <div class="step" id="cs3"><div class="s-num">3</div><div class="s-lbl">Financial</div></div>
+        <div class="step" id="cs4"><div class="s-num">4</div><div class="s-lbl">Review</div></div>
+      </div>
+      <!-- Step 1 -->
+      <div id="cStep1">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">👤</div><div><h3>Personal Information</h3><p>Basic borrower details</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="c-fn" type="text" placeholder="First name"/></div>
+            <div class="fg"><label class="fl">Middle Name</label><input class="fi" type="text" placeholder="Middle name (optional)"/></div>
+            <div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="c-ln" type="text" placeholder="Last name"/></div>
+            <div class="fg"><label class="fl">Date of Birth <span class="req">*</span></label><input class="fi" id="c-dob" type="date"/></div>
+            <div class="fg"><label class="fl">Gender <span class="req">*</span></label><select class="fs"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="fg"><label class="fl">Marital Status</label><select class="fs"><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+            <div class="fg"><label class="fl">Mobile Number <span class="req">*</span></label><input class="fi" id="c-mob" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+            <div class="fg"><label class="fl">Alternate Mobile</label><input class="fi" type="tel" placeholder="Alternate number"/></div>
+            <div class="fg"><label class="fl">Email Address</label><input class="fi" id="c-email" type="email" placeholder="email@example.com"/></div>
+            <div class="fg"><label class="fl">Education</label><select class="fs"><option>Graduate</option><option>Post Graduate</option><option>12th Pass</option><option>10th Pass</option><option>Illiterate</option></select></div>
+          </div>
+          <div class="dv"></div>
+          <div class="f-grid">
+            <div class="fg full"><label class="fl">Residential Address <span class="req">*</span></label><textarea class="fta" id="c-addr" placeholder="House No., Street, Area, Locality"></textarea></div>
+            <div class="fg"><label class="fl">City <span class="req">*</span></label><input class="fi" id="c-city" type="text" placeholder="City"/></div>
+            <div class="fg"><label class="fl">State <span class="req">*</span></label><select class="fs" id="c-state"><option>Karnataka</option><option>Tamil Nadu</option><option>Maharashtra</option><option>Telangana</option><option>Kerala</option><option>Delhi</option><option>Other</option></select></div>
+            <div class="fg"><label class="fl">PIN Code <span class="req">*</span></label><input class="fi" id="c-pin" type="text" placeholder="6-digit PIN" maxlength="6"/></div>
+            <div class="fg"><label class="fl">Residence Type</label><select class="fs"><option>Own</option><option>Rented</option><option>Family Owned</option><option>Company Provided</option></select></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="go('dashboard',null)">Cancel</button>
+            <button class="btn primary" onclick="cStep(2)">Next: KYC & Docs →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div id="cStep2" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">🪪</div><div><h3>KYC & Documents</h3><p>Identity verification</p></div></div>
+          <div class="alert info">ℹ️ At least one government-issued photo ID is mandatory (PAN / Aadhaar)</div>
+          <div class="f-grid c3">
+            <div class="fg"><label class="fl">PAN Number <span class="req">*</span></label><input class="fi" id="c-pan" type="text" placeholder="ABCDE1234F" style="text-transform:uppercase"/></div>
+            <div class="fg"><label class="fl">Aadhaar Number <span class="req">*</span></label><input class="fi" id="c-aadhar" type="text" placeholder="XXXX XXXX XXXX" maxlength="12"/></div>
+            <div class="fg"><label class="fl">CIBIL Score</label><input class="fi" id="c-cibil" type="number" placeholder="300–900" min="300" max="900"/></div>
+            <div class="fg"><label class="fl">Voter ID</label><input class="fi" type="text" placeholder="Voter ID number"/></div>
+            <div class="fg"><label class="fl">Passport Number</label><input class="fi" type="text" placeholder="Passport number"/></div>
+            <div class="fg"><label class="fl">Driving License</label><input class="fi" type="text" placeholder="DL number"/></div>
+          </div>
+          <div class="dv"></div>
+          <div class="f-grid c3">
+            <div class="fg"><label class="fl">PAN Card Upload</label><input class="fi" type="file" accept=".pdf,.jpg,.png"/></div>
+            <div class="fg"><label class="fl">Aadhaar Upload</label><input class="fi" type="file" accept=".pdf,.jpg,.png"/></div>
+            <div class="fg"><label class="fl">Photo</label><input class="fi" type="file" accept=".jpg,.png"/></div>
+            <div class="fg"><label class="fl">Address Proof</label><input class="fi" type="file" accept=".pdf,.jpg,.png"/></div>
+            <div class="fg"><label class="fl">Income Proof</label><input class="fi" type="file" accept=".pdf,.jpg,.png"/></div>
+            <div class="fg"><label class="fl">Bank Statement (6 months)</label><input class="fi" type="file" accept=".pdf"/></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="cStep(1)">← Back</button>
+            <button class="btn primary" onclick="cStep(3)">Next: Financial Details →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div id="cStep3" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">💼</div><div><h3>Financial & Employment</h3><p>Income and banking details</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Employment Type <span class="req">*</span></label><select class="fs" id="c-emp"><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Farmer</option><option>Retired</option><option>Homemaker</option></select></div>
+            <div class="fg"><label class="fl">Employer / Business Name</label><input class="fi" type="text" placeholder="Company or business"/></div>
+            <div class="fg"><label class="fl">Monthly Income <span class="req">*</span></label><input class="fi" id="c-inc" type="number" placeholder="₹ Net monthly income"/></div>
+            <div class="fg"><label class="fl">Annual Income</label><input class="fi" type="number" placeholder="₹ Gross annual income"/></div>
+            <div class="fg"><label class="fl">Years in Current Job</label><input class="fi" type="number" placeholder="Years" min="0"/></div>
+            <div class="fg"><label class="fl">Existing EMI (₹/month)</label><input class="fi" type="number" placeholder="Other loan EMIs"/></div>
+          </div>
+          <div class="dv"></div>
+          <div class="f-grid c3">
+            <div class="fg"><label class="fl">Bank Name <span class="req">*</span></label><input class="fi" id="c-bank" type="text" placeholder="e.g. HDFC, SBI"/></div>
+            <div class="fg"><label class="fl">Account Number <span class="req">*</span></label><input class="fi" id="c-acc" type="text" placeholder="Account number"/></div>
+            <div class="fg"><label class="fl">IFSC Code <span class="req">*</span></label><input class="fi" type="text" placeholder="IFSC code" style="text-transform:uppercase"/></div>
+            <div class="fg"><label class="fl">Account Type</label><select class="fs"><option>Savings</option><option>Current</option></select></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="cStep(2)">← Back</button>
+            <button class="btn primary" onclick="cStep(4)">Review & Submit →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Step 4 -->
+      <div id="cStep4" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">✅</div><div><h3>Review & Submit</h3><p>Verify all details before creating customer</p></div></div>
+          <div class="alert ok">✅ All mandatory fields filled. Please verify before submitting.</div>
+          <div class="dg">
+            <div class="db"><h4>Personal</h4>
+              <div class="dr"><span class="dl">Full Name</span><span class="dv" id="rv-name">—</span></div>
+              <div class="dr"><span class="dl">Mobile</span><span class="dv" id="rv-mob">—</span></div>
+              <div class="dr"><span class="dl">Email</span><span class="dv" id="rv-email">—</span></div>
+              <div class="dr"><span class="dl">Date of Birth</span><span class="dv" id="rv-dob">—</span></div>
+              <div class="dr"><span class="dl">City / State</span><span class="dv" id="rv-city">—</span></div>
+            </div>
+            <div class="db"><h4>Financial</h4>
+              <div class="dr"><span class="dl">PAN</span><span class="dv" id="rv-pan">—</span></div>
+              <div class="dr"><span class="dl">CIBIL Score</span><span class="dv g" id="rv-cibil">—</span></div>
+              <div class="dr"><span class="dl">Employment</span><span class="dv" id="rv-emp">—</span></div>
+              <div class="dr"><span class="dl">Monthly Income</span><span class="dv g" id="rv-inc">—</span></div>
+              <div class="dr"><span class="dl">Bank</span><span class="dv" id="rv-bank">—</span></div>
+            </div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="cStep(3)">← Edit</button>
+            <button class="btn primary" onclick="submitCustomer()">✅ Create Customer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ CUSTOMER LIST ════════════ -->
+    <div class="page" id="pg-custList">
+      <div class="ph"><div><h2>Customers</h2><p>All registered borrowers</p></div><button class="btn primary sm" onclick="go('createCust',null)">+ New Customer</button></div>
+      <div class="sb">
+        <input class="si" type="text" placeholder="Search by name, mobile, ID..." oninput="filterCustomers(this.value)"/>
+        <select class="sf"><option>All Customers</option><option>Active Loans</option><option>No Loans</option><option>Overdue</option></select>
+      </div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Customer ID</th><th>Name</th><th>Mobile</th><th>CIBIL</th><th>Employment</th><th>Active Loans</th><th>Total Exposure</th><th>Actions</th></tr></thead>
+        <tbody id="custBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ════════════ CREATE LOAN ════════════ -->
+    <div class="page" id="pg-createLoan">
+      <div class="ph"><div><h2>Create Loan</h2><p>Link loan to an existing customer</p></div></div>
+      <div class="steps">
+        <div class="step active" id="ls1"><div class="s-num">1</div><div class="s-lbl">Loan Info</div></div>
+        <div class="step" id="ls2"><div class="s-num">2</div><div class="s-lbl">Collateral</div></div>
+        <div class="step" id="ls3"><div class="s-num">3</div><div class="s-lbl">Charges</div></div>
+        <div class="step" id="ls4"><div class="s-num">4</div><div class="s-lbl">Review</div></div>
+      </div>
+      <!-- Loan Step 1 -->
+      <div id="lStep1">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">📋</div><div><h3>Loan Details</h3><p>Core loan parameters</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Select Customer <span class="req">*</span></label>
+              <select class="fs" id="l-cust"><option value="">-- Select Customer --</option></select></div>
+            <div class="fg"><label class="fl">Loan Product <span class="req">*</span></label>
+              <select class="fs" id="l-prod" onchange="autoRate()">
+                <option value="">Select Product</option>
+                <option value="personal">Personal Loan</option>
+                <option value="home">Home Loan</option>
+                <option value="business">Business Loan</option>
+                <option value="vehicle">Vehicle Loan</option>
+                <option value="education">Education Loan</option>
+                <option value="gold">Gold Loan</option>
+                <option value="micro">Micro Finance</option>
+              </select></div>
+            <div class="fg"><label class="fl">Loan Amount (₹) <span class="req">*</span></label><input class="fi" type="number" id="l-amt" placeholder="e.g. 500000" oninput="calcEMI()"/></div>
+            <div class="fg"><label class="fl">Tenure (Months) <span class="req">*</span></label><input class="fi" type="number" id="l-ten" placeholder="e.g. 60" oninput="calcEMI()"/></div>
+            <div class="fg"><label class="fl">Interest Rate (% p.a.) <span class="req">*</span></label><input class="fi" type="number" step="0.01" id="l-rate" placeholder="e.g. 12.5" oninput="calcEMI()"/></div>
+            <div class="fg"><label class="fl">Interest Type</label>
+              <select class="fs"><option>Reducing Balance</option><option>Flat Rate</option></select></div>
+            <div class="fg"><label class="fl">Repayment Type</label>
+              <select class="fs"><option>EMI (Equal Monthly)</option><option>Bullet Payment</option><option>Step-Up EMI</option></select></div>
+            <div class="fg"><label class="fl">Disbursement Date <span class="req">*</span></label><input class="fi" type="date" id="l-disbdate"/></div>
+            <div class="fg"><label class="fl">First EMI Date <span class="req">*</span></label><input class="fi" type="date" id="l-emidate"/></div>
+            <div class="fg"><label class="fl">EMI Due Day</label>
+              <select class="fs"><option>1st</option><option>5th</option><option>10th</option><option>15th</option><option>20th</option><option>25th</option></select></div>
+            <div class="fg"><label class="fl">Loan Purpose</label><input class="fi" type="text" placeholder="e.g. Business expansion"/></div>
+            <div class="fg"><label class="fl">Branch</label>
+              <select class="fs"><option>Bangalore Main</option><option>Mumbai</option><option>Delhi</option><option>Chennai</option></select></div>
+          </div>
+          <!-- EMI Calculator -->
+          <div style="background:var(--green-pale);border:1.5px solid var(--green-border);border-radius:var(--radius);padding:16px;margin-top:14px">
+            <h4 style="font-size:.82rem;font-weight:700;color:var(--green-dark);margin-bottom:12px">📊 Live EMI Calculator</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+              <div style="background:#fff;border-radius:6px;padding:11px;text-align:center;border:1px solid var(--green-border)">
+                <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700" id="c-emi">₹0</div>
+                <div style="font-size:.68rem;color:var(--ink3)">Monthly EMI</div>
+              </div>
+              <div style="background:#fff;border-radius:6px;padding:11px;text-align:center;border:1px solid var(--green-border)">
+                <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700" id="c-int">₹0</div>
+                <div style="font-size:.68rem;color:var(--ink3)">Total Interest</div>
+              </div>
+              <div style="background:#fff;border-radius:6px;padding:11px;text-align:center;border:1px solid var(--green-border)">
+                <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--green)" id="c-tot">₹0</div>
+                <div style="font-size:.68rem;color:var(--ink3)">Total Payable</div>
+              </div>
+            </div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="go('dashboard',null)">Cancel</button>
+            <button class="btn primary" onclick="lStep(2)">Next: Collateral →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Loan Step 2 -->
+      <div id="lStep2" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">🏠</div><div><h3>Collateral & Guarantor</h3><p>Security against the loan</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Collateral Type</label>
+              <select class="fs"><option>None (Unsecured)</option><option>Property</option><option>Gold</option><option>Vehicle</option><option>FD / RD</option><option>Shares</option></select></div>
+            <div class="fg"><label class="fl">Collateral Value (₹)</label><input class="fi" type="number" placeholder="Market value"/></div>
+            <div class="fg"><label class="fl">LTV Ratio (%)</label><input class="fi" type="number" placeholder="Loan-to-value %" value="80"/></div>
+            <div class="fg"><label class="fl">Description</label><input class="fi" type="text" placeholder="e.g. Plot No.12, Koramangala"/></div>
+            <div class="fg"><label class="fl">Collateral Documents</label><input class="fi" type="file" accept=".pdf,.jpg,.png"/></div>
+          </div>
+          <div class="dv"></div>
+          <h4 style="font-size:.82rem;font-weight:600;margin-bottom:10px">Guarantor (Optional)</h4>
+          <div class="f-grid c3">
+            <div class="fg"><label class="fl">Guarantor Name</label><input class="fi" type="text" placeholder="Full name"/></div>
+            <div class="fg"><label class="fl">Guarantor Mobile</label><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+            <div class="fg"><label class="fl">Guarantor PAN</label><input class="fi" type="text" placeholder="PAN number"/></div>
+            <div class="fg"><label class="fl">Relationship</label><select class="fs"><option>Father</option><option>Mother</option><option>Spouse</option><option>Friend</option><option>Business Partner</option></select></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="lStep(1)">← Back</button>
+            <button class="btn primary" onclick="lStep(3)">Next: Charges →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Loan Step 3 -->
+      <div id="lStep3" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">💰</div><div><h3>Charges & Fees</h3><p>Processing and penalty charges</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Processing Fee (₹)</label><input class="fi" id="l-pfee" type="number" placeholder="Flat amount"/></div>
+            <div class="fg"><label class="fl">Processing Fee Type</label><select class="fs"><option>Flat</option><option>Percentage of Loan</option></select></div>
+            <div class="fg"><label class="fl">Documentation Fee (₹)</label><input class="fi" type="number" placeholder="e.g. 500"/></div>
+            <div class="fg"><label class="fl">Insurance Premium (₹)</label><input class="fi" type="number" placeholder="Optional"/></div>
+            <div class="fg"><label class="fl">Late Payment Charge (₹)</label><input class="fi" type="number" placeholder="Per month overdue"/></div>
+            <div class="fg"><label class="fl">Prepayment Penalty (%)</label><input class="fi" type="number" placeholder="e.g. 2" step="0.1"/></div>
+            <div class="fg"><label class="fl">Foreclosure Charge (%)</label><input class="fi" type="number" placeholder="e.g. 3" step="0.1"/></div>
+            <div class="fg"><label class="fl">Stamp Duty (₹)</label><input class="fi" type="number" placeholder="As applicable"/></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="lStep(2)">← Back</button>
+            <button class="btn primary" onclick="lStep(4)">Review Loan →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Loan Step 4 -->
+      <div id="lStep4" style="display:none">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">✅</div><div><h3>Review Loan Application</h3><p>Confirm before submission</p></div></div>
+          <div class="alert info">📋 Loan will be created as "Pending Approval". Disbursement can be done after approval.</div>
+          <div class="dg">
+            <div class="db"><h4>Loan Parameters</h4>
+              <div class="dr"><span class="dl">Customer</span><span class="dv" id="rv-lcust">—</span></div>
+              <div class="dr"><span class="dl">Product</span><span class="dv" id="rv-lprod">—</span></div>
+              <div class="dr"><span class="dl">Loan Amount</span><span class="dv g" id="rv-lamt">—</span></div>
+              <div class="dr"><span class="dl">Tenure</span><span class="dv" id="rv-lten">—</span></div>
+              <div class="dr"><span class="dl">Interest Rate</span><span class="dv" id="rv-lrate">—</span></div>
+              <div class="dr"><span class="dl">Monthly EMI</span><span class="dv g" id="rv-lemi">—</span></div>
+            </div>
+            <div class="db"><h4>Cost Breakdown</h4>
+              <div class="dr"><span class="dl">Total Interest</span><span class="dv" id="rv-lint">—</span></div>
+              <div class="dr"><span class="dl">Processing Fee</span><span class="dv" id="rv-lfee">—</span></div>
+              <div class="dr"><span class="dl">Total Payable</span><span class="dv g" id="rv-ltot">—</span></div>
+              <div class="dr"><span class="dl">Disbursal Date</span><span class="dv" id="rv-ldate">—</span></div>
+            </div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="lStep(3)">← Edit</button>
+            <button class="btn primary" onclick="submitLoan()">✅ Submit Loan Application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ LOAN LIST ════════════ -->
+    <div class="page" id="pg-loanList">
+      <div class="ph"><div><h2>All Loans</h2><p>Complete loan portfolio</p></div><button class="btn primary sm" onclick="go('createLoan',null)">+ New Loan</button></div>
+      <div class="sb">
+        <input class="si" type="text" placeholder="Search by Loan ID, customer..." oninput="filterLoans(this.value)"/>
+        <select class="sf" onchange="filterLoans(document.querySelector('#pg-loanList .si').value)">
+          <option value="">All Status</option><option>active</option><option>pending</option><option>overdue</option><option>closed</option><option>foreclosed</option><option>preclosed</option>
+        </select>
+      </div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Loan ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Outstanding</th><th>Rate</th><th>EMI</th><th>Next Due</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="loanBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ════════════ REPAYMENT ════════════ -->
+    <div class="page" id="pg-repayment">
+      <div class="ph"><div><h2>Repayment</h2><p>Record regular EMI payment from borrower</p></div></div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">🔍</div><div><h3>Select Loan</h3><p>Search by loan ID or customer name</p></div></div>
+        <div class="f-grid c2">
+          <div class="fg"><label class="fl">Loan <span class="req">*</span></label>
+            <select class="fs" id="rep-loan" onchange="loadPaySummary('rep')"><option value="">-- Select Loan --</option></select></div>
+          <div class="fg" style="align-self:flex-end"><label class="fl">&nbsp;</label><button class="btn outline" onclick="loadPaySummary('rep')">🔍 Load Details</button></div>
+        </div>
+      </div>
+      <div id="repDetails" style="display:none;max-width:860px">
+        <div class="pay-sum">
+          <h3>💰 Current Due Summary</h3>
+          <div class="ps-g">
+            <div class="ps-i"><div class="ps-v" id="rep-emi">₹0</div><div class="ps-l">EMI Amount</div></div>
+            <div class="ps-i"><div class="ps-v" id="rep-prin">₹0</div><div class="ps-l">Principal</div></div>
+            <div class="ps-i"><div class="ps-v" id="rep-int">₹0</div><div class="ps-l">Interest</div></div>
+            <div class="ps-i"><div class="ps-v red" id="rep-over">₹0</div><div class="ps-l">Overdue</div></div>
+            <div class="ps-i"><div class="ps-v red" id="rep-pen">₹0</div><div class="ps-l">Penalty</div></div>
+            <div class="ps-i"><div class="ps-v" id="rep-due-date">—</div><div class="ps-l">Due Date</div></div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">💳</div><div><h3>Payment Details</h3><p>Enter payment information</p></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Payment Date <span class="req">*</span></label><input class="fi" type="date" id="rep-date"/></div>
+            <div class="fg"><label class="fl">Amount (₹) <span class="req">*</span></label><input class="fi" type="number" id="rep-amt"/></div>
+            <div class="fg"><label class="fl">Payment Mode <span class="req">*</span></label>
+              <select class="fs" id="rep-mode"><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cash</option><option>Cheque</option><option>ECS / Auto Debit</option></select></div>
+            <div class="fg"><label class="fl">Reference / UTR Number</label><input class="fi" type="text" placeholder="Bank reference number"/></div>
+            <div class="fg"><label class="fl">EMI Number</label><input class="fi" type="text" id="rep-emi-no" placeholder="EMI # being paid" readonly class="ro"/></div>
+            <div class="fg"><label class="fl">Collected By</label><input class="fi" type="text" value="Ramesh M." class="ro"/></div>
+            <div class="fg full"><label class="fl">Remarks</label><textarea class="fta" placeholder="Optional remarks..."></textarea></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="document.getElementById('repDetails').style.display='none'">Cancel</button>
+            <button class="btn primary" onclick="submitPayment('Repayment')">✅ Record Payment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PART PAYMENT ════════════ -->
+    <div class="page" id="pg-partPayment">
+      <div class="ph"><div><h2>Part Payment</h2><p>Partial prepayment to reduce outstanding principal</p></div></div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">💰</div><div><h3>Select Loan</h3><p>Choose loan for part payment</p></div></div>
+        <div class="f-grid c2">
+          <div class="fg"><label class="fl">Loan <span class="req">*</span></label>
+            <select class="fs" id="pp-loan" onchange="loadPaySummary('pp')"><option value="">-- Select Loan --</option></select></div>
+        </div>
+      </div>
+      <div id="ppDetails" style="display:none;max-width:860px">
+        <div class="pay-sum">
+          <h3>💰 Loan Balance</h3>
+          <div class="ps-g">
+            <div class="ps-i"><div class="ps-v" id="pp-outstanding">₹0</div><div class="ps-l">Outstanding Principal</div></div>
+            <div class="ps-i"><div class="ps-v" id="pp-emi">₹0</div><div class="ps-l">Current EMI</div></div>
+            <div class="ps-i"><div class="ps-v" id="pp-remain">0</div><div class="ps-l">Remaining EMIs</div></div>
+            <div class="ps-i"><div class="ps-v" id="pp-rate">0%</div><div class="ps-l">Interest Rate</div></div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">💰</div><div><h3>Part Payment Details</h3><p>Minimum part payment: ₹10,000 or 1 EMI worth</p></div></div>
+          <div class="alert warn">⚠️ Part payment will reduce outstanding principal. EMI or tenure will be recalculated after payment.</div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Payment Date <span class="req">*</span></label><input class="fi" type="date" id="pp-date"/></div>
+            <div class="fg"><label class="fl">Part Payment Amount (₹) <span class="req">*</span></label><input class="fi" type="number" id="pp-amt" placeholder="Min ₹10,000" oninput="calcPartPaymentEffect()"/></div>
+            <div class="fg"><label class="fl">Payment Mode</label>
+              <select class="fs"><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cash</option></select></div>
+            <div class="fg"><label class="fl">Reference Number</label><input class="fi" type="text" placeholder="UTR / reference"/></div>
+            <div class="fg"><label class="fl">After Payment — Reduce</label>
+              <select class="fs" id="pp-reduce" onchange="calcPartPaymentEffect()">
+                <option value="emi">EMI Amount (keep tenure same)</option>
+                <option value="tenure">Tenure (keep EMI same)</option>
+              </select></div>
+          </div>
+          <!-- Effect Preview -->
+          <div id="ppEffect" style="display:none;margin-top:14px">
+            <div class="cmp">
+              <div class="cmp-box before"><h4>❌ Before Part Payment</h4>
+                <div class="cr"><label>Outstanding</label><span id="ppe-ob">—</span></div>
+                <div class="cr"><label>EMI</label><span id="ppe-oe">—</span></div>
+                <div class="cr"><label>Remaining Months</label><span id="ppe-or">—</span></div>
+              </div>
+              <div class="cmp-box after"><h4>✅ After Part Payment</h4>
+                <div class="cr"><label>New Outstanding</label><span id="ppe-nb">—</span></div>
+                <div class="cr"><label>New EMI</label><span id="ppe-ne">—</span></div>
+                <div class="cr"><label>New Remaining Months</label><span id="ppe-nr">—</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="fg full" style="margin-top:8px"><label class="fl">Remarks</label><textarea class="fta" placeholder="Reason for part payment..."></textarea></div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="document.getElementById('ppDetails').style.display='none'">Cancel</button>
+            <button class="btn primary" onclick="submitPayment('Part Payment')">✅ Confirm Part Payment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PAY CHARGES ════════════ -->
+    <div class="page" id="pg-payCharge">
+      <div class="ph"><div><h2>Pay Charges</h2><p>Pay outstanding charges on a loan</p></div></div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">📑</div><div><h3>Select Loan</h3></div></div>
+        <div class="f-grid c2">
+          <div class="fg"><label class="fl">Loan <span class="req">*</span></label>
+            <select class="fs" id="pc-loan" onchange="loadCharges()"><option value="">-- Select Loan --</option></select></div>
+        </div>
+      </div>
+      <div id="pcDetails" style="display:none;max-width:860px">
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">📑</div><div><h3>Outstanding Charges</h3><p>Select charges to pay</p></div></div>
+          <div id="chargeList"></div>
+          <div class="dv"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.9rem;font-weight:700;padding:8px 0">
+            <span>Total Selected:</span><span id="pcTotal" style="color:var(--green)">₹0</span>
+          </div>
+          <div class="dv"></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Payment Date <span class="req">*</span></label><input class="fi" type="date" id="pc-date"/></div>
+            <div class="fg"><label class="fl">Payment Mode</label><select class="fs"><option>Cash</option><option>NEFT</option><option>UPI</option><option>Cheque</option></select></div>
+            <div class="fg"><label class="fl">Reference Number</label><input class="fi" type="text" placeholder="UTR / reference"/></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="document.getElementById('pcDetails').style.display='none'">Cancel</button>
+            <button class="btn primary" onclick="submitPayment('Charge Payment')">✅ Pay Selected Charges</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ ADD CHARGE ════════════ -->
+    <div class="page" id="pg-addCharge">
+      <div class="ph"><div><h2>Add Charge</h2><p>Add a new charge to an existing loan</p></div></div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">➕</div><div><h3>Charge Details</h3><p>Define charge type, amount and applicability</p></div></div>
+        <div class="f-grid">
+          <div class="fg"><label class="fl">Select Loan <span class="req">*</span></label>
+            <select class="fs" id="ac-loan"><option value="">-- Select Loan --</option></select></div>
+          <div class="fg"><label class="fl">Charge Type <span class="req">*</span></label>
+            <select class="fs" id="ac-type">
+              <option>Late Payment Charge</option>
+              <option>Bounce Charge (ECS/PDC)</option>
+              <option>Legal Charge</option>
+              <option>Valuation Fee</option>
+              <option>CERSAI Charge</option>
+              <option>Stamp Duty</option>
+              <option>Insurance Premium</option>
+              <option>Collection Charge</option>
+              <option>Prepayment Penalty</option>
+              <option>Foreclosure Charge</option>
+              <option>Miscellaneous</option>
+            </select></div>
+          <div class="fg"><label class="fl">Charge Amount (₹) <span class="req">*</span></label><input class="fi" id="ac-amt" type="number" placeholder="Enter amount"/></div>
+          <div class="fg"><label class="fl">Charge Date <span class="req">*</span></label><input class="fi" id="ac-date" type="date"/></div>
+          <div class="fg"><label class="fl">Due Date</label><input class="fi" type="date"/></div>
+          <div class="fg"><label class="fl">Waiver Applicable?</label>
+            <select class="fs"><option>No</option><option>Yes — Full Waiver</option><option>Yes — Partial Waiver</option></select></div>
+          <div class="fg"><label class="fl">GST Applicable?</label>
+            <select class="fs"><option>No</option><option>Yes — 18%</option></select></div>
+          <div class="fg full"><label class="fl">Remarks / Justification <span class="req">*</span></label>
+            <textarea class="fta" placeholder="Reason for adding this charge..."></textarea></div>
+        </div>
+        <div class="alert warn">⚠️ Added charges will appear in the loan's outstanding charges and must be collected before loan closure.</div>
+        <div class="f-acts">
+          <button class="btn outline" onclick="go('loanList',null)">Cancel</button>
+          <button class="btn primary" onclick="submitAddCharge()">➕ Add Charge to Loan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ EMI SCHEDULE ════════════ -->
+    <div class="page" id="pg-schedule">
+      <div class="ph"><div><h2>EMI Schedule</h2><p>Amortization schedule for any loan</p></div></div>
+      <div class="f-card">
+        <div class="f-grid c3">
+          <div class="fg"><label class="fl">Select Loan</label>
+            <select class="fs" id="sch-loan" onchange="loadSchedule(this.value)"><option value="">-- Select Loan --</option></select></div>
+          <div class="fg" style="align-self:flex-end"><button class="btn outline sm" onclick="showToast('📥 Schedule exported to Excel!','ok')">Export Excel</button></div>
+        </div>
+      </div>
+      <div id="schView" style="display:none">
+        <div class="ps-g" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-amt">—</div><div class="ps-l">Loan Amount</div></div>
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-emi">—</div><div class="ps-l">Monthly EMI</div></div>
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-total">—</div><div class="ps-l">Total EMIs</div></div>
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-paid" style="color:var(--green)">—</div><div class="ps-l">Paid EMIs</div></div>
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-rem">—</div><div class="ps-l">Remaining EMIs</div></div>
+          <div class="ps-i" style="background:#fff;border:1px solid var(--green-border)"><div class="ps-v" id="sv-out" style="color:var(--orange)">—</div><div class="ps-l">Outstanding</div></div>
+        </div>
+        <div class="tbl-wrap"><table class="sch-tbl" style="width:100%">
+          <thead><tr><th>EMI #</th><th>Due Date</th><th>Opening Balance</th><th>EMI Amount</th><th>Principal</th><th>Interest</th><th>Closing Balance</th><th>Status</th></tr></thead>
+          <tbody id="schBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ════════════ TRANSACTIONS ════════════ -->
+    <div class="page" id="pg-transactions">
+      <div class="ph"><div><h2>Transaction History</h2><p>All payments and charges across loans</p></div></div>
+      <div class="sb">
+        <select class="sf" id="txn-loan" onchange="loadTxns()"><option value="">All Loans</option></select>
+        <select class="sf"><option>All Types</option><option>Repayment</option><option>Part Payment</option><option>Charge Payment</option><option>Pre-Closure</option><option>Foreclosure</option></select>
+        <input class="si" type="date" placeholder="From date"/>
+        <input class="si" type="date" placeholder="To date"/>
+        <button class="btn outline sm" onclick="showToast('📥 Exported to Excel!','ok')">Export</button>
+      </div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Txn ID</th><th>Date</th><th>Loan ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>Principal</th><th>Interest</th><th>Penalty</th><th>Mode</th><th>Status</th></tr></thead>
+        <tbody id="txnBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ════════════ PRE-CLOSURE ════════════ -->
+    <div class="page" id="pg-preclosure">
+      <div class="ph"><div><h2>Pre-Closure</h2><p>Early loan settlement before tenure end</p></div></div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">⚡</div><div><h3>Select Loan for Pre-Closure</h3></div></div>
+        <div class="f-grid c2">
+          <div class="fg"><label class="fl">Loan <span class="req">*</span></label>
+            <select class="fs" id="pre-loan" onchange="loadPreClosure()"><option value="">-- Select Loan --</option></select></div>
+          <div class="fg"><label class="fl">Pre-Closure Date <span class="req">*</span></label><input class="fi" type="date" id="pre-date" onchange="loadPreClosure()"/></div>
+        </div>
+      </div>
+      <div id="preDetails" style="display:none;max-width:860px">
+        <div class="pre-box">
+          <h3>⚡ Pre-Closure Summary</h3>
+          <div class="ps-g">
+            <div class="ps-i"><div class="ps-v" id="pre-out">₹0</div><div class="ps-l">Outstanding Principal</div></div>
+            <div class="ps-i"><div class="ps-v red" id="pre-int-acc">₹0</div><div class="ps-l">Accrued Interest</div></div>
+            <div class="ps-i"><div class="ps-v red" id="pre-penalty">₹0</div><div class="ps-l">Prepayment Penalty</div></div>
+            <div class="ps-i"><div class="ps-v red" id="pre-charges">₹0</div><div class="ps-l">Outstanding Charges</div></div>
+            <div class="ps-i" style="border-color:var(--orange-border)"><div class="ps-v" style="color:var(--orange);font-size:1.2rem" id="pre-total">₹0</div><div class="ps-l">Total Pre-Closure Amount</div></div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">⚡</div><div><h3>Pre-Closure Payment</h3><p>Complete early settlement</p></div></div>
+          <div class="alert warn">⚠️ Pre-closure will close the loan permanently. Remaining EMIs will be waived.</div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Settlement Amount (₹) <span class="req">*</span></label><input class="fi" id="pre-pay-amt" type="number" placeholder="Total amount to pay" class="ro"/></div>
+            <div class="fg"><label class="fl">Payment Mode <span class="req">*</span></label><select class="fs"><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>Cash</option><option>Cheque</option></select></div>
+            <div class="fg"><label class="fl">Reference / UTR Number</label><input class="fi" type="text" placeholder="Bank reference"/></div>
+            <div class="fg"><label class="fl">Waive Penalty?</label><select class="fs"><option>No — Collect full penalty</option><option>Yes — Full waiver (Mgr Approval)</option><option>Partial Waiver</option></select></div>
+            <div class="fg full"><label class="fl">Reason for Pre-Closure</label><textarea class="fta" placeholder="Customer's reason for early closure..."></textarea></div>
+          </div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="document.getElementById('preDetails').style.display='none'">Cancel</button>
+            <button class="btn warning" onclick="submitClosure('Pre-Closure')">⚡ Confirm Pre-Closure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ FORECLOSURE ════════════ -->
+    <div class="page" id="pg-foreclosure">
+      <div class="ph"><div><h2>Foreclosure</h2><p>Forced loan closure — NPA / Legal Action</p></div></div>
+      <div class="alert err" style="max-width:860px">⚠️ Foreclosure is a legal process. Ensure all notices have been served and escalation process is followed before proceeding.</div>
+      <div class="f-card" style="max-width:860px">
+        <div class="f-head"><div class="f-icon">🔒</div><div><h3>Select Loan for Foreclosure</h3></div></div>
+        <div class="f-grid c2">
+          <div class="fg"><label class="fl">Loan <span class="req">*</span></label>
+            <select class="fs" id="fc-loan" onchange="loadForeclosure()"><option value="">-- Select Overdue/NPA Loan --</option></select></div>
+          <div class="fg"><label class="fl">Foreclosure Date <span class="req">*</span></label><input class="fi" type="date" id="fc-date" onchange="loadForeclosure()"/></div>
+        </div>
+      </div>
+      <div id="fcDetails" style="display:none;max-width:860px">
+        <div class="fc-box">
+          <h3>🔒 Foreclosure Summary</h3>
+          <div class="ps-g">
+            <div class="ps-i" style="border-color:var(--red-border)"><div class="ps-v red" id="fc-out">₹0</div><div class="ps-l">Outstanding Principal</div></div>
+            <div class="ps-i" style="border-color:var(--red-border)"><div class="ps-v red" id="fc-int">₹0</div><div class="ps-l">Total Interest Due</div></div>
+            <div class="ps-i" style="border-color:var(--red-border)"><div class="ps-v red" id="fc-penalty">₹0</div><div class="ps-l">Penal Interest (18% p.a.)</div></div>
+            <div class="ps-i" style="border-color:var(--red-border)"><div class="ps-v red" id="fc-charges">₹0</div><div class="ps-l">Legal & Other Charges</div></div>
+            <div class="ps-i" style="border-color:var(--red-border)"><div class="ps-v red" style="font-size:1.2rem" id="fc-total">₹0</div><div class="ps-l">Total Foreclosure Amount</div></div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-head"><div class="f-icon">🔒</div><div><h3>Foreclosure Details</h3></div></div>
+          <div class="f-grid">
+            <div class="fg"><label class="fl">Foreclosure Type <span class="req">*</span></label>
+              <select class="fs"><option>NPA Foreclosure</option><option>Legal Action</option><option>Collateral Sale</option><option>OTS (One Time Settlement)</option></select></div>
+            <div class="fg"><label class="fl">DPD (Days Past Due)</label><input class="fi" type="number" id="fc-dpd" placeholder="Days overdue" class="ro"/></div>
+            <div class="fg"><label class="fl">Amount Recovered (₹)</label><input class="fi" type="number" placeholder="Amount already recovered"/></div>
+            <div class="fg"><label class="fl">Recovery Channel</label>
+              <select class="fs"><option>In-House Collection</option><option>Recovery Agent</option><option>Legal Recovery</option><option>Collateral Auction</option></select></div>
+            <div class="fg"><label class="fl">Notice Served?</label>
+              <select class="fs"><option>Yes — All notices served</option><option>No</option></select></div>
+            <div class="fg"><label class="fl">Approving Authority <span class="req">*</span></label>
+              <select class="fs"><option>Branch Manager</option><option>Regional Head</option><option>NPA Committee</option><option>Legal Team</option></select></div>
+            <div class="fg full"><label class="fl">Remarks / Case Notes <span class="req">*</span></label><textarea class="fta" style="min-height:90px" placeholder="Detailed notes about the foreclosure case, customer contact history, etc."></textarea></div>
+          </div>
+          <div class="alert err">🔒 This action is IRREVERSIBLE. Loan will be marked Foreclosed after confirmation.</div>
+          <div class="f-acts">
+            <button class="btn outline" onclick="document.getElementById('fcDetails').style.display='none'">Cancel</button>
+            <button class="btn danger" onclick="submitClosure('Foreclosure')">🔒 Confirm Foreclosure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="modal">
+  <div class="modal">
+    <div class="modal-h"><h3 id="m-title">✅ Success</h3><button class="mc" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center;padding:14px 0">
+      <div style="font-size:3rem;margin-bottom:10px" id="m-ico">✅</div>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px" id="m-msg">Done</h3>
+      <p style="font-size:.82rem;color:var(--ink3);line-height:1.6" id="m-sub"></p>
+      <div id="m-ref" style="background:var(--green-pale);border:1px solid var(--green-border);border-radius:6px;padding:10px;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--green-dark)"></div>
+    </div>
+    <div class="m-acts">
+      <button class="btn outline" onclick="closeModal()">Close</button>
+      <button class="btn primary" id="m-action">View Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-c" id="toastC"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════
+let CUSTOMERS = [
+  {id:'CUST-001',fn:'Arjun',ln:'Kumar',name:'Arjun Kumar',mobile:'+91 98765 43210',email:'arjun@email.com',city:'Bangalore',state:'Karnataka',cibil:742,emp:'Salaried',inc:65000,bank:'HDFC Bank',acc:'XXXX4521',loans:2,status:'active',pan:'ABCDE1234F',dob:'1985-03-15'},
+  {id:'CUST-002',fn:'Meera',ln:'Nair',name:'Meera Nair',mobile:'+91 87654 32109',email:'meera@email.com',city:'Kochi',state:'Kerala',cibil:710,emp:'Self-Employed',inc:90000,bank:'SBI',acc:'XXXX8821',loans:1,status:'active',pan:'FGHIJ5678K',dob:'1980-07-22'},
+  {id:'CUST-003',fn:'Ravi',ln:'Shankar',name:'Ravi Shankar',mobile:'+91 76543 21098',email:'ravi@email.com',city:'Chennai',state:'Tamil Nadu',cibil:590,emp:'Business Owner',inc:40000,bank:'Axis Bank',acc:'XXXX2214',loans:1,status:'overdue',pan:'LMNOP9012Z',dob:'1978-11-05'},
+  {id:'CUST-004',fn:'Priya',ln:'Devi',name:'Priya Devi',mobile:'+91 65432 10987',email:'priya@email.com',city:'Hyderabad',state:'Telangana',cibil:780,emp:'Salaried',inc:120000,bank:'ICICI',acc:'XXXX7719',loans:1,status:'active',pan:'QRSTU3456V',dob:'1988-09-14'},
+  {id:'CUST-005',fn:'Suresh',ln:'Babu',name:'Suresh Babu',mobile:'+91 54321 09876',email:'suresh@email.com',city:'Bangalore',state:'Karnataka',cibil:660,emp:'Salaried',inc:45000,bank:'Kotak',acc:'XXXX3391',loans:0,status:'no-loan',pan:'WXYZ71234A',dob:'1992-01-30'},
+];
+
+let LOANS = [
+  {id:'LN-2024-001',custId:'CUST-001',customer:'Arjun Kumar',product:'Personal Loan',amt:500000,outstanding:384200,rate:12.5,tenure:60,emi:11200,paidEmis:14,totalEmis:60,nextDue:'2025-04-15',disbDate:'2024-01-15',status:'active',charges:[]},
+  {id:'LN-2024-002',custId:'CUST-002',customer:'Meera Nair',product:'Home Loan',amt:850000,outstanding:790100,rate:9.2,tenure:120,emi:10700,paidEmis:7,totalEmis:120,nextDue:'2025-04-10',disbDate:'2024-06-10',status:'active',charges:[]},
+  {id:'LN-2024-003',custId:'CUST-003',customer:'Ravi Shankar',product:'Business Loan',amt:200000,outstanding:185000,rate:18,tenure:36,emi:7230,paidEmis:2,totalEmis:36,nextDue:'2025-03-01',disbDate:'2024-12-01',status:'overdue',charges:[{name:'Late Payment Charge',type:'Penalty',amt:1000,status:'unpaid'},{name:'Bounce Charge',type:'ECS Bounce',amt:500,status:'unpaid'}]},
+  {id:'LN-2024-004',custId:'CUST-004',customer:'Priya Devi',product:'Home Loan',amt:1500000,outstanding:1500000,rate:8.9,tenure:180,emi:15100,paidEmis:0,totalEmis:180,nextDue:'2025-04-20',disbDate:'2025-03-20',status:'active',charges:[]},
+];
+
+let TRANSACTIONS = [
+  {id:'TXN-001',date:'2024-02-15',loanId:'LN-2024-001',customer:'Arjun Kumar',type:'Repayment',amount:11200,principal:7950,interest:3250,penalty:0,mode:'NEFT',status:'success'},
+  {id:'TXN-002',date:'2024-03-15',loanId:'LN-2024-001',customer:'Arjun Kumar',type:'Repayment',amount:11200,principal:8033,interest:3167,penalty:0,mode:'ECS',status:'success'},
+  {id:'TXN-003',date:'2024-04-18',loanId:'LN-2024-001',customer:'Arjun Kumar',type:'Repayment',amount:11700,principal:8033,interest:3167,penalty:500,mode:'Cash',status:'success'},
+  {id:'TXN-004',date:'2024-06-20',loanId:'LN-2024-002',customer:'Meera Nair',type:'Repayment',amount:10700,principal:2169,interest:8531,penalty:0,mode:'ECS',status:'success'},
+  {id:'TXN-005',date:'2024-12-10',loanId:'LN-2024-001',customer:'Arjun Kumar',type:'Part Payment',amount:50000,principal:50000,interest:0,penalty:0,mode:'NEFT',status:'success'},
+];
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const PAGES = {
+  dashboard:{title:'Dashboard',sub:'Loan Management System'},
+  createCust:{title:'Create Customer',sub:'Register new borrower'},
+  custList:{title:'Customers',sub:'All registered borrowers'},
+  createLoan:{title:'Create Loan',sub:'New loan application'},
+  loanList:{title:'All Loans',sub:'Complete loan portfolio'},
+  repayment:{title:'Repayment',sub:'Record regular EMI payment'},
+  partPayment:{title:'Part Payment',sub:'Partial prepayment'},
+  payCharge:{title:'Pay Charges',sub:'Settle outstanding charges'},
+  addCharge:{title:'Add Charge',sub:'Add charge to loan'},
+  schedule:{title:'EMI Schedule',sub:'Amortization schedule'},
+  transactions:{title:'Transactions',sub:'All payment history'},
+  preclosure:{title:'Pre-Closure',sub:'Early loan settlement'},
+  foreclosure:{title:'Foreclosure',sub:'Forced loan closure'},
+};
+
+function go(page, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-i').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('pg-' + page);
+  if (pg) pg.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  const meta = PAGES[page] || {title:page,sub:''};
+  document.getElementById('pgTitle').textContent = meta.title;
+  document.getElementById('pgSub').textContent = meta.sub;
+  window.scrollTo(0,0);
+
+  // Page specific
+  if (page === 'dashboard') renderDash();
+  if (page === 'custList') renderCustomers();
+  if (page === 'loanList') renderLoans();
+  if (page === 'transactions') renderTxns();
+  if (page === 'createLoan' || page === 'repayment' || page === 'partPayment' || page === 'payCharge' || page === 'addCharge' || page === 'schedule' || page === 'preclosure' || page === 'foreclosure') populateLoanDropdowns();
+}
+
+// ══════════════════════════════════════════
+//  POPULATE DROPDOWNS
+// ══════════════════════════════════════════
+function populateLoanDropdowns() {
+  const custSel = document.getElementById('l-cust');
+  if (custSel) { custSel.innerHTML = '<option value="">-- Select Customer --</option>' + CUSTOMERS.map(c=>`<option value="${c.id}">${c.name} (${c.id})</option>`).join(''); }
+
+  const loanIds = ['rep-loan','pp-loan','pc-loan','ac-loan','sch-loan','pre-loan','fc-loan','txn-loan'];
+  loanIds.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const isFC = id === 'fc-loan';
+    const filtered = isFC ? LOANS.filter(l=>l.status==='overdue') : LOANS;
+    sel.innerHTML = '<option value="">-- Select Loan --</option>' + filtered.map(l=>`<option value="${l.id}">${l.id} — ${l.customer} (${l.status})</option>`).join('');
+    if (id === 'txn-loan') sel.innerHTML = '<option value="">All Loans</option>' + LOANS.map(l=>`<option value="${l.id}">${l.id} — ${l.customer}</option>`).join('');
+  });
+  updateCounts();
+}
+
+function updateCounts() {
+  document.getElementById('nc').textContent = CUSTOMERS.length;
+  document.getElementById('nl').textContent = LOANS.length;
+  document.getElementById('nfc').textContent = LOANS.filter(l=>l.status==='overdue').length;
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDash() {
+  const activeLoans = LOANS.filter(l=>l.status==='active'||l.status==='overdue');
+  const portfolio = LOANS.reduce((s,l)=>s+l.amt,0);
+  const due = activeLoans.reduce((s,l)=>s+l.emi,0);
+  const overdue = LOANS.filter(l=>l.status==='overdue').length;
+  document.getElementById('d-port').textContent = '₹'+formatAmt(portfolio);
+  document.getElementById('d-loans').textContent = activeLoans.length;
+  document.getElementById('d-due').textContent = '₹'+formatAmt(due);
+  document.getElementById('d-over').textContent = overdue;
+  document.getElementById('d-cust').textContent = CUSTOMERS.length;
+  document.getElementById('d-col').textContent = '94.2%';
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const tbody = document.getElementById('dashLoanBody');
+  tbody.innerHTML = LOANS.slice(0,5).map(l=>`<tr>
+    <td><span class="tag green" style="cursor:pointer" onclick="go('loanList',null)">${l.id}</span></td>
+    <td>${l.customer}</td><td>₹${formatAmt(l.amt)}</td>
+    <td>₹${formatAmt(l.emi)}</td>
+    <td style="color:${l.status==='overdue'?'var(--red)':'var(--ink2)'}">${l.nextDue}</td>
+    <td><span class="sp ${l.status}">${l.status}</span></td></tr>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  RENDER TABLES
+// ══════════════════════════════════════════
+function renderCustomers(filter='') {
+  const list = filter ? CUSTOMERS.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())||c.mobile.includes(filter)||c.id.includes(filter)) : CUSTOMERS;
+  document.getElementById('custBody').innerHTML = list.map(c=>`<tr>
+    <td><span class="tag">${c.id}</span></td>
+    <td><strong>${c.name}</strong></td>
+    <td>${c.mobile}</td>
+    <td><span style="color:${c.cibil>=720?'var(--green)':c.cibil>=650?'var(--yellow)':'var(--red)'};font-weight:600">${c.cibil}</span></td>
+    <td>${c.emp}</td>
+    <td>${c.loans}</td>
+    <td>₹${formatAmt(c.inc*c.loans*12)}</td>
+    <td><div class="al">
+      <button class="a-lnk" onclick="go('createLoan',null)">+ Loan</button>
+      <button class="a-lnk b" onclick="go('loanList',null)">Loans</button>
+    </div></td></tr>`).join('');
+}
+
+function filterCustomers(v) { renderCustomers(v); }
+
+function renderLoans(filter='') {
+  const list = filter ? LOANS.filter(l=>l.id.toLowerCase().includes(filter.toLowerCase())||l.customer.toLowerCase().includes(filter.toLowerCase())||l.status===filter) : LOANS;
+  document.getElementById('loanBody').innerHTML = list.map(l=>`<tr>
+    <td><span class="tag green" style="cursor:pointer" onclick="openLoanDetail('${l.id}')">${l.id}</span></td>
+    <td>${l.customer}</td><td>${l.product}</td>
+    <td style="font-weight:600">₹${formatAmt(l.amt)}</td>
+    <td>₹${formatAmt(l.outstanding)}</td>
+    <td>${l.rate}%</td>
+    <td>₹${formatAmt(l.emi)}</td>
+    <td style="color:${l.status==='overdue'?'var(--red)':'var(--ink2)'}">${l.nextDue}</td>
+    <td><span class="sp ${l.status}">${l.status}</span></td>
+    <td><div class="al">
+      <button class="a-lnk" onclick="go('repayment',null);setTimeout(()=>{document.getElementById('rep-loan').value='${l.id}';loadPaySummary('rep')},300)">Pay</button>
+      <button class="a-lnk b" onclick="go('schedule',null);setTimeout(()=>{document.getElementById('sch-loan').value='${l.id}';loadSchedule('${l.id}')},300)">Schedule</button>
+      <button class="a-lnk o" onclick="go('addCharge',null);setTimeout(()=>{document.getElementById('ac-loan').value='${l.id}'},300)">+ Charge</button>
+      ${l.status==='overdue'?`<button class="a-lnk r" onclick="go('foreclosure',null);setTimeout(()=>{document.getElementById('fc-loan').value='${l.id}';loadForeclosure()},300)">Foreclose</button>`:`<button class="a-lnk" style="color:var(--orange)" onclick="go('preclosure',null);setTimeout(()=>{document.getElementById('pre-loan').value='${l.id}';loadPreClosure()},300)">Pre-Close</button>`}
+    </div></td></tr>`).join('');
+}
+
+function filterLoans(v) { renderLoans(v); }
+
+function renderTxns() {
+  document.getElementById('txnBody').innerHTML = TRANSACTIONS.map(t=>`<tr>
+    <td><span class="tag">${t.id}</span></td>
+    <td>${t.date}</td>
+    <td><span class="tag green">${t.loanId}</span></td>
+    <td>${t.customer}</td>
+    <td><span class="sp ${t.type==='Repayment'?'active':t.type==='Part Payment'?'disbursed':'pending'}">${t.type}</span></td>
+    <td style="font-weight:700">₹${formatAmt(t.amount)}</td>
+    <td>₹${formatAmt(t.principal)}</td>
+    <td>₹${formatAmt(t.interest)}</td>
+    <td style="color:${t.penalty>0?'var(--red)':'var(--ink3)'}">₹${formatAmt(t.penalty)}</td>
+    <td>${t.mode}</td>
+    <td><span class="sp active">${t.status}</span></td></tr>`).join('');
+}
+
+function loadTxns() { renderTxns(); }
+
+// ══════════════════════════════════════════
+//  CUSTOMER STEPS
+// ══════════════════════════════════════════
+function cStep(n) {
+  for(let i=1;i<=4;i++){
+    document.getElementById('cStep'+i).style.display = i===n?'block':'none';
+    const s=document.getElementById('cs'+i);
+    s.className='step'+(i<n?' done':i===n?' active':'');
+  }
+  if(n===4) populateReview();
+}
+
+function populateReview() {
+  const fn=document.getElementById('c-fn')?.value||'';
+  const ln=document.getElementById('c-ln')?.value||'';
+  const mob=document.getElementById('c-mob')?.value||'';
+  const email=document.getElementById('c-email')?.value||'';
+  const dob=document.getElementById('c-dob')?.value||'';
+  const city=document.getElementById('c-city')?.value||'';
+  const state=document.getElementById('c-state')?.value||'';
+  const pan=document.getElementById('c-pan')?.value||'';
+  const cibil=document.getElementById('c-cibil')?.value||'N/A';
+  const emp=document.getElementById('c-emp')?.value||'';
+  const inc=document.getElementById('c-inc')?.value||'0';
+  const bank=document.getElementById('c-bank')?.value||'';
+  if(document.getElementById('rv-name')) document.getElementById('rv-name').textContent=fn+' '+ln;
+  if(document.getElementById('rv-mob')) document.getElementById('rv-mob').textContent=mob;
+  if(document.getElementById('rv-email')) document.getElementById('rv-email').textContent=email;
+  if(document.getElementById('rv-dob')) document.getElementById('rv-dob').textContent=dob;
+  if(document.getElementById('rv-city')) document.getElementById('rv-city').textContent=city+', '+state;
+  if(document.getElementById('rv-pan')) document.getElementById('rv-pan').textContent=pan.toUpperCase();
+  if(document.getElementById('rv-cibil')) document.getElementById('rv-cibil').textContent=cibil+' ('+(parseInt(cibil)>=720?'Good':parseInt(cibil)>=650?'Fair':'Low')+')';
+  if(document.getElementById('rv-emp')) document.getElementById('rv-emp').textContent=emp;
+  if(document.getElementById('rv-inc')) document.getElementById('rv-inc').textContent='₹'+formatAmt(parseInt(inc))+'/month';
+  if(document.getElementById('rv-bank')) document.getElementById('rv-bank').textContent=bank;
+}
+
+// ══════════════════════════════════════════
+//  LOAN STEPS
+// ══════════════════════════════════════════
+function lStep(n) {
+  for(let i=1;i<=4;i++){
+    document.getElementById('lStep'+i).style.display = i===n?'block':'none';
+    const s=document.getElementById('ls'+i);
+    s.className='step'+(i<n?' done':i===n?' active':'');
+  }
+  if(n===4) populateLoanReview();
+}
+
+function populateLoanReview() {
+  const custEl=document.getElementById('l-cust');
+  const custName=custEl?.options[custEl.selectedIndex]?.text||'—';
+  const prodEl=document.getElementById('l-prod');
+  const prodName=prodEl?.options[prodEl.selectedIndex]?.text||'—';
+  const amt=parseInt(document.getElementById('l-amt')?.value||0);
+  const ten=parseInt(document.getElementById('l-ten')?.value||0);
+  const rate=parseFloat(document.getElementById('l-rate')?.value||0);
+  const fee=parseInt(document.getElementById('l-pfee')?.value||0);
+  const date=document.getElementById('l-disbdate')?.value||'—';
+  const r=rate/12/100;
+  const emi=amt&&r&&ten?Math.round(amt*r*Math.pow(1+r,ten)/(Math.pow(1+r,ten)-1)):0;
+  const totalInt=emi*ten-amt;
+  if(document.getElementById('rv-lcust')) document.getElementById('rv-lcust').textContent=custName;
+  if(document.getElementById('rv-lprod')) document.getElementById('rv-lprod').textContent=prodName;
+  if(document.getElementById('rv-lamt')) document.getElementById('rv-lamt').textContent='₹'+formatAmt(amt);
+  if(document.getElementById('rv-lten')) document.getElementById('rv-lten').textContent=ten+' months';
+  if(document.getElementById('rv-lrate')) document.getElementById('rv-lrate').textContent=rate+'% p.a.';
+  if(document.getElementById('rv-lemi')) document.getElementById('rv-lemi').textContent='₹'+formatAmt(emi);
+  if(document.getElementById('rv-lint')) document.getElementById('rv-lint').textContent='₹'+formatAmt(totalInt);
+  if(document.getElementById('rv-lfee')) document.getElementById('rv-lfee').textContent=fee?'₹'+formatAmt(fee):'₹0';
+  if(document.getElementById('rv-ltot')) document.getElementById('rv-ltot').textContent='₹'+formatAmt(emi*ten+fee);
+  if(document.getElementById('rv-ldate')) document.getElementById('rv-ldate').textContent=date;
+}
+
+// ══════════════════════════════════════════
+//  EMI CALCULATOR
+// ══════════════════════════════════════════
+function calcEMI() {
+  const P=parseFloat(document.getElementById('l-amt')?.value)||0;
+  const r=(parseFloat(document.getElementById('l-rate')?.value)||0)/12/100;
+  const n=parseInt(document.getElementById('l-ten')?.value)||0;
+  if(P&&r&&n){
+    const emi=Math.round(P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+    const tot=emi*n; const int=tot-P;
+    document.getElementById('c-emi').textContent='₹'+formatAmt(emi);
+    document.getElementById('c-int').textContent='₹'+formatAmt(int);
+    document.getElementById('c-tot').textContent='₹'+formatAmt(tot);
+  }
+}
+
+const RATES={personal:13.5,home:9.2,business:16,vehicle:11.5,education:10.5,gold:8,micro:22};
+function autoRate(){const v=document.getElementById('l-prod')?.value;if(v&&RATES[v]){document.getElementById('l-rate').value=RATES[v];calcEMI();}}
+
+// ══════════════════════════════════════════
+//  PAYMENT SUMMARIES
+// ══════════════════════════════════════════
+function loadPaySummary(prefix) {
+  const selId=prefix+'-loan';
+  const loanId=document.getElementById(selId)?.value;
+  if(!loanId){showToast('Please select a loan','warn');return;}
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan){showToast('Loan not found','err');return;}
+  const r=loan.rate/12/100;
+  const intComp=Math.round(loan.outstanding*r);
+  const prinComp=loan.emi-intComp;
+
+  if(prefix==='rep'){
+    document.getElementById('repDetails').style.display='block';
+    document.getElementById('rep-emi').textContent='₹'+formatAmt(loan.emi);
+    document.getElementById('rep-prin').textContent='₹'+formatAmt(prinComp);
+    document.getElementById('rep-int').textContent='₹'+formatAmt(intComp);
+    document.getElementById('rep-over').textContent=loan.status==='overdue'?'₹'+formatAmt(loan.emi*2):'₹0';
+    document.getElementById('rep-pen').textContent=loan.status==='overdue'?'₹1,000':'₹0';
+    document.getElementById('rep-due-date').textContent=loan.nextDue;
+    document.getElementById('rep-amt').value=loan.emi;
+    document.getElementById('rep-emi-no').value=(loan.paidEmis+1)+' of '+loan.totalEmis;
+    const today=new Date();document.getElementById('rep-date').value=today.toISOString().split('T')[0];
+  }
+  if(prefix==='pp'){
+    document.getElementById('ppDetails').style.display='block';
+    document.getElementById('pp-outstanding').textContent='₹'+formatAmt(loan.outstanding);
+    document.getElementById('pp-emi').textContent='₹'+formatAmt(loan.emi);
+    document.getElementById('pp-remain').textContent=(loan.totalEmis-loan.paidEmis)+' months';
+    document.getElementById('pp-rate').textContent=loan.rate+'%';
+    const today=new Date();document.getElementById('pp-date').value=today.toISOString().split('T')[0];
+  }
+}
+
+function calcPartPaymentEffect() {
+  const loanId=document.getElementById('pp-loan')?.value;
+  const ppAmt=parseInt(document.getElementById('pp-amt')?.value||0);
+  if(!loanId||!ppAmt)return;
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan)return;
+  const newOut=loan.outstanding-ppAmt;
+  const reduce=document.getElementById('pp-reduce')?.value;
+  const r=loan.rate/12/100;
+  const remEMIs=loan.totalEmis-loan.paidEmis;
+  let newEMI=loan.emi,newRem=remEMIs;
+  if(reduce==='emi'){newEMI=Math.round(newOut*r*Math.pow(1+r,remEMIs)/(Math.pow(1+r,remEMIs)-1));}
+  else{newRem=Math.ceil(Math.log(newEMI/(newEMI-newOut*r))/Math.log(1+r));}
+  document.getElementById('ppEffect').style.display='block';
+  document.getElementById('ppe-ob').textContent='₹'+formatAmt(loan.outstanding);
+  document.getElementById('ppe-oe').textContent='₹'+formatAmt(loan.emi);
+  document.getElementById('ppe-or').textContent=remEMIs+' months';
+  document.getElementById('ppe-nb').textContent='₹'+formatAmt(Math.max(0,newOut));
+  document.getElementById('ppe-ne').textContent='₹'+formatAmt(newEMI);
+  document.getElementById('ppe-nr').textContent=newRem+' months';
+}
+
+// ══════════════════════════════════════════
+//  CHARGES
+// ══════════════════════════════════════════
+function loadCharges() {
+  const loanId=document.getElementById('pc-loan')?.value;
+  if(!loanId){showToast('Please select a loan','warn');return;}
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan)return;
+  document.getElementById('pcDetails').style.display='block';
+  const charges=loan.charges||[];
+  const today=new Date();document.getElementById('pc-date').value=today.toISOString().split('T')[0];
+  const list=document.getElementById('chargeList');
+  if(charges.length===0){list.innerHTML='<div class="alert ok">✅ No outstanding charges on this loan.</div>';document.getElementById('pcTotal').textContent='₹0';return;}
+  let total=0;
+  list.innerHTML=charges.filter(c=>c.status==='unpaid').map((c,i)=>{total+=c.amt;return`<div class="charge-item">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" checked onchange="updateChargeTotal()" data-amt="${c.amt}" style="accent-color:var(--green)"/>
+      <div class="ci-l"><div class="ci-name">${c.name}</div><div class="ci-type">${c.type}</div></div>
+    </label>
+    <div class="ci-amt">₹${formatAmt(c.amt)}</div>
+    <span class="ci-status unpaid">Unpaid</span>
+  </div>`;}).join('');
+  document.getElementById('pcTotal').textContent='₹'+formatAmt(total);
+}
+
+function updateChargeTotal() {
+  const checkboxes=document.querySelectorAll('#chargeList input[type=checkbox]:checked');
+  let total=0;checkboxes.forEach(cb=>total+=parseInt(cb.dataset.amt||0));
+  document.getElementById('pcTotal').textContent='₹'+formatAmt(total);
+}
+
+// ══════════════════════════════════════════
+//  SCHEDULE
+// ══════════════════════════════════════════
+function loadSchedule(loanId) {
+  if(!loanId){document.getElementById('schView').style.display='none';return;}
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan)return;
+  document.getElementById('schView').style.display='block';
+  const P=loan.amt,r=loan.rate/12/100,n=loan.totalEmis;
+  const emi=Math.round(P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+  document.getElementById('sv-amt').textContent='₹'+formatAmt(P);
+  document.getElementById('sv-emi').textContent='₹'+formatAmt(emi);
+  document.getElementById('sv-total').textContent=n;
+  document.getElementById('sv-paid').textContent=loan.paidEmis;
+  document.getElementById('sv-rem').textContent=n-loan.paidEmis;
+  document.getElementById('sv-out').textContent='₹'+formatAmt(loan.outstanding);
+  let balance=P,rows='';
+  const disbDate=new Date(loan.disbDate||'2024-01-15');
+  for(let i=1;i<=n;i++){
+    const int=Math.round(balance*r);
+    const prin=emi-int;
+    balance-=prin;
+    const dueDate=new Date(disbDate);dueDate.setMonth(disbDate.getMonth()+i);
+    const dateStr=dueDate.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
+    const cls=i<=loan.paidEmis?'s-paid':i===loan.paidEmis+1&&loan.status==='overdue'?'s-over':i===loan.paidEmis+1?'s-due':'';
+    const st=i<=loan.paidEmis?'Paid':i===loan.paidEmis+1&&loan.status==='overdue'?'Overdue':i===loan.paidEmis+1?'Due':'Upcoming';
+    const stClass=i<=loan.paidEmis?'paid':i===loan.paidEmis+1&&loan.status==='overdue'?'overdue':i===loan.paidEmis+1?'pending':'closed';
+    rows+=`<tr class="${cls}"><td>${i}</td><td>${dateStr}</td><td>₹${formatAmt(balance+prin)}</td><td>₹${formatAmt(emi)}</td><td>₹${formatAmt(prin)}</td><td>₹${formatAmt(int)}</td><td>₹${formatAmt(Math.max(0,balance))}</td><td><span class="sp ${stClass}">${st}</span></td></tr>`;
+  }
+  document.getElementById('schBody').innerHTML=rows;
+}
+
+// ══════════════════════════════════════════
+//  PRE-CLOSURE & FORECLOSURE
+// ══════════════════════════════════════════
+function loadPreClosure() {
+  const loanId=document.getElementById('pre-loan')?.value;
+  if(!loanId)return;
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan)return;
+  const r=loan.rate/12/100;
+  const accInt=Math.round(loan.outstanding*r);
+  const penalty=Math.round(loan.outstanding*0.02);
+  const charges=loan.charges?.filter(c=>c.status==='unpaid').reduce((s,c)=>s+c.amt,0)||0;
+  const total=loan.outstanding+accInt+penalty+charges;
+  document.getElementById('preDetails').style.display='block';
+  document.getElementById('pre-out').textContent='₹'+formatAmt(loan.outstanding);
+  document.getElementById('pre-int-acc').textContent='₹'+formatAmt(accInt);
+  document.getElementById('pre-penalty').textContent='₹'+formatAmt(penalty)+' (2%)';
+  document.getElementById('pre-charges').textContent='₹'+formatAmt(charges);
+  document.getElementById('pre-total').textContent='₹'+formatAmt(total);
+  document.getElementById('pre-pay-amt').value=total;
+}
+
+function loadForeclosure() {
+  const loanId=document.getElementById('fc-loan')?.value;
+  if(!loanId)return;
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(!loan)return;
+  const r=loan.rate/12/100;
+  const remEMIs=loan.totalEmis-loan.paidEmis;
+  const intDue=Math.round(loan.outstanding*r*remEMIs*0.3);
+  const penalInt=Math.round(loan.outstanding*0.18/12*3);
+  const legalCharges=5000;
+  const total=loan.outstanding+intDue+penalInt+legalCharges;
+  const dpd=Math.floor(Math.random()*90)+30;
+  document.getElementById('fcDetails').style.display='block';
+  document.getElementById('fc-out').textContent='₹'+formatAmt(loan.outstanding);
+  document.getElementById('fc-int').textContent='₹'+formatAmt(intDue);
+  document.getElementById('fc-penalty').textContent='₹'+formatAmt(penalInt);
+  document.getElementById('fc-charges').textContent='₹'+formatAmt(legalCharges)+' (Legal)';
+  document.getElementById('fc-total').textContent='₹'+formatAmt(total);
+  document.getElementById('fc-dpd').value=dpd+' days';
+}
+
+// ══════════════════════════════════════════
+//  SUBMISSIONS
+// ══════════════════════════════════════════
+function submitCustomer() {
+  const fn=document.getElementById('c-fn')?.value||'New';
+  const ln=document.getElementById('c-ln')?.value||'Customer';
+  const mob=document.getElementById('c-mob')?.value||'N/A';
+  const email=document.getElementById('c-email')?.value||'';
+  const city=document.getElementById('c-city')?.value||'';
+  const state=document.getElementById('c-state')?.value||'';
+  const pan=document.getElementById('c-pan')?.value||'';
+  const cibil=parseInt(document.getElementById('c-cibil')?.value)||700;
+  const emp=document.getElementById('c-emp')?.value||'Salaried';
+  const inc=parseInt(document.getElementById('c-inc')?.value)||0;
+  const bank=document.getElementById('c-bank')?.value||'';
+  const acc=document.getElementById('c-acc')?.value||'';
+  const newId='CUST-'+String(CUSTOMERS.length+1).padStart(3,'0');
+  CUSTOMERS.push({id:newId,fn,ln,name:fn+' '+ln,mobile:mob,email,city,state,cibil,emp,inc,bank,acc,loans:0,status:'no-loan',pan:pan.toUpperCase(),dob:document.getElementById('c-dob')?.value||''});
+  updateCounts();
+  showModal('✅ Customer Created!',`${fn} ${ln} has been registered successfully.`,newId,'Created','View Customers',()=>go('custList',null));
+}
+
+function submitLoan() {
+  const custEl=document.getElementById('l-cust');
+  const custId=custEl?.value;
+  const custName=custEl?.options[custEl.selectedIndex]?.text?.split(' (')[0]||'Customer';
+  const prodEl=document.getElementById('l-prod');
+  const prod=prodEl?.options[prodEl.selectedIndex]?.text||'Personal Loan';
+  const amt=parseInt(document.getElementById('l-amt')?.value||0);
+  const ten=parseInt(document.getElementById('l-ten')?.value||0);
+  const rate=parseFloat(document.getElementById('l-rate')?.value||0);
+  const disbDate=document.getElementById('l-disbdate')?.value||new Date().toISOString().split('T')[0];
+  const r=rate/12/100;
+  const emi=amt&&r&&ten?Math.round(amt*r*Math.pow(1+r,ten)/(Math.pow(1+r,ten)-1)):0;
+  const newId='LN-'+new Date().getFullYear()+'-'+String(LOANS.length+1).padStart(3,'0');
+  const dueDate=new Date(disbDate);dueDate.setMonth(dueDate.getMonth()+1);
+  LOANS.push({id:newId,custId,customer:custName,product:prod,amt,outstanding:amt,rate,tenure:ten,emi,paidEmis:0,totalEmis:ten,nextDue:dueDate.toISOString().split('T')[0],disbDate,status:'active',charges:[]});
+  const cust=CUSTOMERS.find(c=>c.id===custId);if(cust)cust.loans++;
+  updateCounts();populateLoanDropdowns();
+  showModal('✅ Loan Created!',`${prod} of ₹${formatAmt(amt)} for ${custName} created successfully.`,newId,'Active','View Loans',()=>go('loanList',null));
+}
+
+function submitPayment(type) {
+  const txnId='TXN-'+String(TRANSACTIONS.length+1).padStart(3,'0');
+  const loan=LOANS.find(l=>l.id===document.getElementById(type==='Repayment'?'rep-loan':type==='Part Payment'?'pp-loan':'pc-loan')?.value);
+  if(loan&&type==='Repayment'){
+    loan.paidEmis++;
+    loan.outstanding=Math.max(0,loan.outstanding-Math.round((loan.emi-(loan.outstanding*loan.rate/12/100))));
+    if(loan.outstanding===0)loan.status='closed';
+    TRANSACTIONS.unshift({id:txnId,date:new Date().toISOString().split('T')[0],loanId:loan.id,customer:loan.customer,type,amount:loan.emi,principal:Math.round(loan.emi*0.7),interest:Math.round(loan.emi*0.3),penalty:0,mode:'NEFT',status:'success'});
+  }
+  if(loan&&type==='Part Payment'){
+    const ppAmt=parseInt(document.getElementById('pp-amt')?.value||0);
+    loan.outstanding=Math.max(0,loan.outstanding-ppAmt);
+    TRANSACTIONS.unshift({id:txnId,date:new Date().toISOString().split('T')[0],loanId:loan.id,customer:loan.customer,type,amount:ppAmt,principal:ppAmt,interest:0,penalty:0,mode:'NEFT',status:'success'});
+  }
+  showModal('✅ Payment Recorded!',`${type} has been recorded successfully.`,txnId,'Received','View Transactions',()=>go('transactions',null));
+}
+
+function submitAddCharge() {
+  const loanId=document.getElementById('ac-loan')?.value;
+  const type=document.getElementById('ac-type')?.value||'Misc';
+  const amt=parseInt(document.getElementById('ac-amt')?.value||0);
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(loan&&amt){loan.charges.push({name:type,type:'Charge',amt,status:'unpaid'});}
+  showModal('✅ Charge Added!',`${type} of ₹${formatAmt(amt)} has been added to loan ${loanId}.`,'CHG-'+Date.now().toString().slice(-4),'Unpaid','View Loan',()=>go('loanList',null));
+}
+
+function submitClosure(type) {
+  const isFC=type==='Foreclosure';
+  const loanId=document.getElementById(isFC?'fc-loan':'pre-loan')?.value;
+  const loan=LOANS.find(l=>l.id===loanId);
+  if(loan){loan.status=isFC?'foreclosed':'preclosed';loan.outstanding=0;}
+  showModal(isFC?'🔒 Loan Foreclosed!':'⚡ Pre-Closure Complete!',
+    isFC?`Loan ${loanId} has been foreclosed. Recovery process initiated.`:`Loan ${loanId} has been settled successfully. All future EMIs waived.`,
+    (isFC?'FC-':'PC-')+Date.now().toString().slice(-6),
+    isFC?'Foreclosed':'Pre-Closed','View Loans',()=>go('loanList',null));
+}
+
+// ══════════════════════════════════════════
+//  MODAL & TOAST
+// ══════════════════════════════════════════
+let modalAction=null;
+function showModal(title, sub, ref, status, actionLabel, actionFn) {
+  document.getElementById('m-title').textContent=title;
+  document.getElementById('m-msg').textContent=title;
+  document.getElementById('m-sub').textContent=sub;
+  document.getElementById('m-ico').textContent=title.includes('🔒')?'🔒':title.includes('⚡')?'⚡':'✅';
+  document.getElementById('m-ref').textContent='Reference: '+ref+' | Status: '+status;
+  document.getElementById('m-action').textContent=actionLabel;
+  modalAction=actionFn;
+  document.getElementById('m-action').onclick=()=>{closeModal();if(actionFn)actionFn();};
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function showToast(msg,type='ok'){
+  const c=document.getElementById('toastC');
+  const t=document.createElement('div');
+  t.className=`toast-i ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='warn'?'⚠️':type==='err'?'❌':'ℹ️'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(16px)';setTimeout(()=>t.remove(),300);},3200);
+}
+
+function openLoanDetail(id) { go('loanList',null); showToast('Loan '+id+' — click Pay / Schedule for operations','info'); }
+
+// ══════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════
+function formatAmt(n){return Math.abs(parseInt(n)||0).toLocaleString('en-IN');}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+(function init(){
+  renderDash();
+  updateCounts();
+  const today=new Date();
+  const dates=['l-disbdate','l-emidate','rep-date','pp-date','pc-date','ac-date','pre-date','fc-date'];
+  dates.forEach(id=>{const el=document.getElementById(id);if(el)el.value=today.toISOString().split('T')[0];});
+})();
+</script>
+</body>
+</html>
